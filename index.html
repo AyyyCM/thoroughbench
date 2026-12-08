@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thoroughbench — Interactive 3D Horse</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%E2%99%9E%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./vendor/daisyui.css" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script src="./vendor/tailwind-browser.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body class="bg-base-300">
+  <!-- 3D scene -->
+  <div id="scene-container" class="fixed inset-0"></div>
+
+  <!-- Top navbar -->
+  <div class="navbar absolute top-0 left-0 right-0 z-20 bg-base-100/70 backdrop-blur-md shadow-lg min-h-12">
+    <div class="navbar-start">
+      <span class="text-lg font-bold px-3">Thoroughbench</span>
+      <span class="badge badge-primary badge-sm">Three.js</span>
+      <span class="badge badge-secondary badge-sm" id="gaitBadge">Idle</span>
+    </div>
+    <div class="navbar-end gap-2 px-3">
+      <span class="badge badge-ghost badge-sm" id="fpsBadge">-- FPS</span>
+      <span class="badge badge-ghost badge-sm hidden sm:inline" id="posBadge">x: 0.0 z: 0.0</span>
+    </div>
+  </div>
+
+  <!-- Control card -->
+  <div class="absolute bottom-4 left-4 z-20 w-[21rem] max-w-[calc(100vw-2rem)]">
+    <div class="card bg-base-100/85 backdrop-blur-md shadow-2xl border border-base-300">
+      <div class="card-body p-4 gap-3">
+        <h2 class="card-title text-base">Horse controls</h2>
+
+        <div class="flex items-center gap-2">
+          <button id="playBtn" class="btn btn-primary btn-sm">Pause</button>
+          <button id="resetBtn" class="btn btn-ghost btn-sm">Reset</button>
+          <label class="label cursor-pointer gap-2 ml-auto pr-1">
+            <span class="label-text text-xs">Follow cam</span>
+            <input id="followToggle" type="checkbox" class="toggle toggle-primary toggle-sm" checked />
+          </label>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center text-xs mb-1">
+            <span class="label-text">Speed</span>
+            <span class="badge badge-outline badge-sm" id="speedValue">4.0 m/s</span>
+          </div>
+          <input id="speedRange" type="range" min="0" max="10" step="0.1" value="4" class="range range-primary range-sm w-full" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="gaitSelect" class="select select-sm w-full" aria-label="Gait preset">
+            <option value="2">Walk</option>
+            <option value="4" selected>Trot</option>
+            <option value="6.5">Canter</option>
+            <option value="10">Gallop</option>
+          </select>
+          <select id="coatSelect" class="select select-sm w-full" aria-label="Coat tint">
+            <option value="#ffffff" selected>Original</option>
+            <option value="#8f8f8f">Gray</option>
+            <option value="#5a5a5a">Black</option>
+            <option value="#c98d5e">Chestnut</option>
+            <option value="#e8d9b0">Palomino</option>
+          </select>
+        </div>
+
+        <label class="label cursor-pointer gap-2 pr-1">
+          <span class="label-text text-xs">Dust particles</span>
+          <input id="dustToggle" type="checkbox" class="toggle toggle-sm" checked />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help card -->
+  <div class="absolute bottom-4 right-4 z-20 hidden md:block">
+    <div class="card bg-base-100/85 backdrop-blur-md shadow-2xl border border-base-300">
+      <div class="card-body p-4 gap-2">
+        <h2 class="card-title text-base">Interact</h2>
+        <ul class="text-xs space-y-1.5 text-base-content/80">
+          <li><kbd class="kbd kbd-xs">W</kbd> <kbd class="kbd kbd-xs">S</kbd> speed &nbsp;<kbd class="kbd kbd-xs">A</kbd> <kbd class="kbd kbd-xs">D</kbd> steer</li>
+          <li><kbd class="kbd kbd-xs">Space</kbd> jump &nbsp;<kbd class="kbd kbd-xs">Shift</kbd> boost</li>
+          <li>Click the ground to send the horse there</li>
+          <li>Click the horse to make it hop</li>
+          <li>Drag to orbit &nbsp;·&nbsp; wheel to zoom</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loadingOverlay" class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-base-100">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+    <p class="text-sm text-base-content/70" id="loadingText">Loading horse… 0%</p>
+  </div>
+
+  <!-- Error alert -->
+  <div id="errorAlert" role="alert" class="alert alert-error absolute top-16 left-1/2 -translate-x-1/2 z-40 hidden shadow-xl max-w-md">
+    <span id="errorText">Something went wrong.</span>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
